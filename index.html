@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1020" />
+    <title>MJ — private space</title>
+    <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f8f8ff;
+        --muted: #9598ad;
+        --line: rgba(255, 255, 255, 0.09);
+        --panel: rgba(28, 30, 53, 0.78);
+        --panel-strong: #20233c;
+        --violet: #9c8cff;
+        --violet-deep: #6e5bd8;
+        --mint: #7ae1c2;
+        --danger: #ff7895;
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; margin: 0; }
+      body {
+        background: #0d1020;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+      .app-shell {
+        min-height: 100dvh;
+        background:
+          radial-gradient(circle at 20% -10%, rgba(128, 110, 255, 0.22), transparent 35%),
+          radial-gradient(circle at 100% 40%, rgba(86, 211, 180, 0.09), transparent 35%),
+          #0d1020;
+      }
+      .mobile-frame {
+        width: 100%;
+        min-height: 100dvh;
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 20px 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .brand {
+        font-size: 28px;
+        letter-spacing: -0.08em;
+        font-weight: 800;
+      }
+      .eyebrow {
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        margin: 4px 0 0 2px;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #c0b7ff, #6b5bd4);
+        color: #141427;
+        font-size: 13px;
+        font-weight: 800;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+      }
+      .profile-control {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        text-align: right;
+      }
+      .profile-control:hover .profile-label { color: var(--ink); }
+      .profile-label {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        transition: color 0.2s ease;
+      }
+      .content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 8px 16px 0;
+        min-height: 0;
+      }
+      .room-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 14px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 14px 45px rgba(0, 0, 0, 0.14);
+      }
+      .room-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        color: #111325;
+        background: var(--mint);
+      }
+      .room-copy { min-width: 0; flex: 1; }
+      .room-name { font-size: 15px; font-weight: 700; }
+      .room-id {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .room-menu {
+        width: 35px;
+        height: 35px;
+        border: 0;
+        color: var(--muted);
+        background: transparent;
+        border-radius: 50%;
+      }
+      .room-menu:hover { background: rgba(255, 255, 255, 0.06); color: white; }
+      .room-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 7px;
+        margin-top: 9px;
+      }
+      .room-action {
+        min-height: 35px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        color: #bdb9ee;
+        background: rgba(255, 255, 255, 0.035);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .room-action:hover {
+        color: white;
+        border-color: rgba(156, 140, 255, 0.5);
+        background: rgba(111, 91, 216, 0.2);
+      }
+      .messages {
+        flex: 1;
+        min-height: 220px;
+        overflow-y: auto;
+        padding: 24px 3px 16px;
+        scrollbar-width: thin;
+      }
+      .day-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #70748c;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin: 4px 0 22px;
+      }
+      .day-divider::before, .day-divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+      .message {
+        max-width: 86%;
+        margin: 0 0 15px;
+        animation: rise 0.28s ease both;
+      }
+      .message.mine { margin-left: auto; }
+      .message-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 0 10px;
+        margin-bottom: 5px;
+      }
+      .message.mine .message-meta { justify-content: flex-end; }
+      .message-author { font-size: 11px; color: var(--violet); font-weight: 700; }
+      .message.mine .message-author { color: var(--mint); }
+      .message-time { color: #6e7188; font-size: 10px; }
+      .bubble {
+        padding: 12px 14px;
+        border-radius: 18px 18px 18px 5px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: #e7e7f0;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .message.mine .bubble {
+        border: 0;
+        border-radius: 18px 18px 5px 18px;
+        color: #16162b;
+        background: linear-gradient(135deg, #b4aaff, #9284ef);
+      }
+      .composer-wrap {
+        padding: 10px 0 calc(12px + var(--safe-bottom));
+        background: linear-gradient(180deg, transparent, rgba(13, 16, 32, 0.85) 25%);
+      }
+      .composer {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 7px 6px 15px;
+        background: rgba(30, 33, 56, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+      .composer input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+        font-size: 14px;
+      }
+      .composer input::placeholder { color: #777b92; }
+      .icon-button {
+        width: 37px;
+        height: 37px;
+        flex: 0 0 37px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 12px;
+        color: #a3a5b7;
+        background: transparent;
+      }
+      .icon-button:hover { color: white; background: rgba(255, 255, 255, 0.08); }
+      .send-button {
+        color: #15152b;
+        background: var(--mint);
+      }
+      .call-dock {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .call-button {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        min-height: 42px;
+        border: 1px solid rgba(156, 140, 255, 0.28);
+        border-radius: 14px;
+        color: #dcd8ff;
+        background: rgba(111, 91, 216, 0.18);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .call-button:hover { background: rgba(111, 91, 216, 0.35); }
+      .call-button.video { color: #c5f7e9; border-color: rgba(122, 225, 194, 0.25); background: rgba(122, 225, 194, 0.1); }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(90px + var(--safe-bottom));
+        transform: translate(-50%, 16px);
+        opacity: 0;
+        pointer-events: none;
+        padding: 11px 15px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #272a45;
+        color: white;
+        font-size: 12px;
+        transition: 0.25s ease;
+        z-index: 20;
+        white-space: nowrap;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: end center;
+        padding: 16px;
+        background: rgba(4, 5, 14, 0.66);
+        z-index: 10;
+      }
+      .modal-backdrop.open { display: grid; }
+      .modal {
+        width: min(100%, 480px);
+        padding: 22px;
+        background: #20233c;
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+      }
+      .modal h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.03em; }
+      .modal p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 18px; }
+      .modal label { display: block; color: #afb1c1; font-size: 11px; font-weight: 700; margin: 0 0 7px; }
+      .modal input {
+        width: 100%;
+        color: white;
+        background: #17192e;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        outline: 0;
+        padding: 13px 14px;
+        margin-bottom: 12px;
+      }
+      .modal input:focus { border-color: var(--violet); }
+      .modal-hint {
+        margin: -2px 0 14px;
+        color: #777b92;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+      .primary, .secondary {
+        flex: 1;
+        padding: 13px 15px;
+        border-radius: 13px;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .primary { border: 0; color: #17162a; background: var(--mint); }
+      .secondary { border: 1px solid var(--line); color: #c8c9d6; background: transparent; }
+      #call-view {
+        position: fixed;
+        inset: 0;
+        display: none;
+        z-index: 30;
+        background: #101225;
+      }
+      #call-view.open { display: block; }
+      #call-root { width: 100%; height: 100%; }
+      .call-close {
+        position: absolute;
+        right: 14px;
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        z-index: 40;
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 12px;
+        padding: 9px 12px;
+        color: white;
+        background: rgba(10, 12, 26, 0.65);
+        font-size: 12px;
+      }
+      .empty-state { text-align: center; color: var(--muted); padding: 45px 15px; font-size: 13px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+      @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+      @media (min-width: 721px) {
+        body { padding: 18px 0; }
+        .mobile-frame { min-height: calc(100dvh - 36px); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 28px 100px rgba(0, 0, 0, 0.34); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="mobile-frame">
+        <header class="topbar">
+          <div>
+            <div class="brand">MJ</div>
+            <div class="eyebrow">your private space</div>
+          </div>
+          <button class="profile-control" id="profile-button" aria-label="Edit profile">
+            <span class="profile-label">Edit profile</span>
+            <span class="avatar" id="profile-avatar">G</span>
+          </button>
+        </header>
+
+        <section class="content">
+          <div class="room-card">
+            <div class="room-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-4.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 7 7v.5Z"/>
+              </svg>
+            </div>
+            <div class="room-copy">
+              <div class="room-name">Family circle</div>
+              <div class="room-id" id="room-id">Room</div>
+            </div>
+            <button class="room-menu" id="room-button" aria-label="Edit room" title="Edit room">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+          </div>
+          <div class="room-actions" aria-label="Room actions">
+            <button class="room-action" type="button" id="create-room-button">Create room</button>
+            <button class="room-action" type="button" id="join-room-button">Join room</button>
+            <button class="room-action" type="button" id="edit-room-button">Edit room</button>
+          </div>
+
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="day-divider">today</div>
+            <div id="message-list"></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="call-dock">
+              <button class="call-button" id="audio-call">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg>
+                Voice call
+              </button>
+              <button class="call-button video" id="video-call">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="5" width="14" height="14" rx="2"/></svg>
+                Video call
+              </button>
+            </div>
+            <form class="composer" id="composer">
+              <button class="icon-button" type="button" id="attach-button" aria-label="Attach">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <label class="sr-only" for="message-input">Write a message</label>
+              <input id="message-input" autocomplete="off" maxlength="1000" placeholder="Write something..." />
+              <button class="icon-button send-button" type="submit" aria-label="Send">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <div class="modal-backdrop" id="profile-modal">
+      <form class="modal" id="profile-form">
+        <h2>Your name</h2>
+        <p>This is how people in your private circle will see you.</p>
+        <label for="name-input">Display name</label>
+        <input id="name-input" maxlength="32" placeholder="e.g. Ammi" autocomplete="name" required />
+        <div class="modal-actions">
+          <button class="secondary" type="button" data-close="profile-modal">Cancel</button>
+          <button class="primary" type="submit">Save name</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-backdrop" id="room-modal">
+      <form class="modal" id="room-form">
+        <h2 id="room-modal-title">Join a circle</h2>
+        <p id="room-modal-copy">Use the room code shared by your family or friends.</p>
+        <label for="room-name-input">Circle name</label>
+        <input id="room-name-input" maxlength="40" placeholder="Family circle" required />
+        <label for="room-input">Room code</label>
+        <input id="room-input" maxlength="64" pattern="[A-Za-z0-9_-]+" placeholder="MJ-667294" required />
+        <div class="modal-hint" id="room-code-hint">Use letters, numbers, hyphens, or underscores.</div>
+        <div class="modal-actions">
+          <button class="secondary" type="button" data-close="room-modal">Cancel</button>
+          <button class="primary" id="room-submit" type="submit">Open room</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="call-view" aria-label="Call">
+      <button class="call-close" id="call-close">Leave call</button>
+      <div id="call-root"></div>
+    </div>
+
+    <script>
+      const initialRoom = {{ room|tojson }};
+      let currentRoom = initialRoom;
+      let currentUser = {{ user|tojson }};
+      let callInstance = null;
+      let roomAction = "join";
+      let zegoLoadPromise = null;
+
+      const $ = (selector) => document.querySelector(selector);
+      const roomId = $("#room-id");
+      const roomName = $(".room-name");
+      const messageList = $("#message-list");
+      const messages = $("#messages");
+      const toast = $("#toast");
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+        }[char]));
+      }
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function initials(name) {
+        return (name || "Guest").trim().slice(0, 1).toUpperCase();
+      }
+
+      function roomStorageKey(room) {
+        return `mj-room-name:${room}`;
+      }
+
+      function getRoomName(room) {
+        return localStorage.getItem(roomStorageKey(room)) || "Family circle";
+      }
+
+      function setRoomName(room, name) {
+        localStorage.setItem(roomStorageKey(room), name || "Family circle");
+        roomName.textContent = name || "Family circle";
+      }
+
+      function renderMessages(items) {
+        if (!items.length) {
+          messageList.innerHTML = '<div class="empty-state">This circle is quiet for now.<br />Say hello.</div>';
+          return;
+        }
+        messageList.innerHTML = items.map((message) => `
+          <article class="message ${message.mine ? "mine" : ""}">
+            <div class="message-meta">
+              <span class="message-author">${escapeHtml(message.mine ? "You" : message.author)}</span>
+              <span class="message-time">${escapeHtml(message.time)}</span>
+            </div>
+            <div class="bubble">${escapeHtml(message.text).replace(/\n/g, "<br />")}</div>
+          </article>
+        `).join("");
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      async function loadMessages() {
+        roomId.textContent = currentRoom;
+        const response = await fetch(`/api/messages?room=${encodeURIComponent(currentRoom)}`);
+        const data = await response.json();
+        if (data.ok) renderMessages(data.messages);
+      }
+
+      async function sendMessage(text) {
+        const response = await fetch("/api/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ room: currentRoom, text })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || "Message could not be sent.");
+        await loadMessages();
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Calling service could not load."));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function ensureZegoSdk() {
+        if (window.ZegoUIKitPrebuilt) return window.ZegoUIKitPrebuilt;
+        if (!zegoLoadPromise) {
+          zegoLoadPromise = (async () => {
+            const sources = [
+              "https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js",
+              "https://cdn.jsdelivr.net/npm/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js",
+            ];
+            for (const source of sources) {
+              try {
+                await loadScript(source);
+                if (window.ZegoUIKitPrebuilt) return window.ZegoUIKitPrebuilt;
+              } catch (_error) {
+                // Try the second official CDN without exposing internal errors.
+              }
+            }
+            throw new Error("Calling service could not load. Please refresh and try again.");
+          })();
+        }
+        return zegoLoadPromise;
+      }
+
+      async function openCall(mode) {
+        const callView = $("#call-view");
+        const button = mode === "video" ? $("#video-call") : $("#audio-call");
+        const originalText = button.textContent.trim();
+        button.disabled = true;
+        button.textContent = "Starting...";
+        callView.classList.add("open");
+        $("#call-root").innerHTML = "";
+        try {
+          const response = await fetch(`/api/calling-token?room=${encodeURIComponent(currentRoom)}`);
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.error || "Calling is unavailable.");
+          const Zego = await ensureZegoSdk();
+          callInstance = Zego.create(data.kit_token);
+          callInstance.joinRoom({
+            container: $("#call-root"),
+            scenario: { mode: Zego.GroupCall },
+            turnOnMicrophoneWhenJoining: true,
+            turnOnCameraWhenJoining: mode === "video",
+            showPreJoinView: true,
+            showTextChat: false,
+            showUserList: true,
+            showScreenSharingButton: true,
+            showAudioVideoSettingsButton: true,
+            autoHideFooter: false,
+            showRoomTimer: true,
+            maxUsers: 20,
+            language: "en",
+          });
+        } catch (error) {
+          callView.classList.remove("open");
+          $("#call-root").innerHTML = "";
+          showToast(error.message || "Calling is unavailable right now.");
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      }
+
+      $("#composer").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = $("#message-input");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        try { await sendMessage(text); }
+        catch (error) { input.value = text; showToast(error.message); }
+      });
+
+      $("#attach-button").addEventListener("click", () => showToast("Attachments will be available soon."));
+      $("#audio-call").addEventListener("click", () => openCall("audio"));
+      $("#video-call").addEventListener("click", () => openCall("video"));
+
+      $("#call-close").addEventListener("click", () => {
+        if (callInstance && typeof callInstance.destroy === "function") callInstance.destroy();
+        callInstance = null;
+        $("#call-root").innerHTML = "";
+        $("#call-view").classList.remove("open");
+      });
+
+      $("#profile-button").addEventListener("click", () => {
+        $("#name-input").value = currentUser.display_name === "Guest" ? "" : currentUser.display_name;
+        $("#profile-modal").classList.add("open");
+        window.setTimeout(() => $("#name-input").focus(), 50);
+      });
+
+      function openRoomModal(action) {
+        roomAction = action;
+        const isCreate = action === "create";
+        const isEdit = action === "edit";
+        $("#room-modal-title").textContent = isCreate ? "Create a room" : isEdit ? "Edit room" : "Join a room";
+        $("#room-modal-copy").textContent = isCreate
+          ? "Create a private code and share it with your family or friends."
+          : isEdit
+            ? "Update the room name or switch to another room code."
+            : "Use the room code shared by your family or friends.";
+        $("#room-submit").textContent = isCreate ? "Create room" : isEdit ? "Save changes" : "Join room";
+        $("#room-name-input").value = isCreate ? "My private circle" : getRoomName(currentRoom);
+        $("#room-input").value = isCreate ? `MJ-${Math.floor(100000 + Math.random() * 900000)}` : currentRoom;
+        $("#room-input").readOnly = isCreate;
+        $("#room-code-hint").textContent = isCreate
+          ? "A private room code has been generated for you."
+          : "Use letters, numbers, hyphens, or underscores.";
+        $("#room-modal").classList.add("open");
+        window.setTimeout(() => $("#room-name-input").focus(), 50);
+      }
+      $("#room-button").addEventListener("click", () => openRoomModal("edit"));
+      $("#create-room-button").addEventListener("click", () => openRoomModal("create"));
+      $("#join-room-button").addEventListener("click", () => openRoomModal("join"));
+      $("#edit-room-button").addEventListener("click", () => openRoomModal("edit"));
+
+      document.querySelectorAll("[data-close]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById(button.dataset.close).classList.remove("open"));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (event) => {
+          if (event.target === backdrop) backdrop.classList.remove("open");
+        });
+      });
+
+      $("#profile-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const displayName = $("#name-input").value.trim();
+        if (!displayName) return;
+        const response = await fetch("/api/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ display_name: displayName })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) return showToast(data.error || "Could not save your name.");
+        currentUser = data.user;
+        $("#profile-avatar").textContent = initials(currentUser.display_name);
+        $("#profile-modal").classList.remove("open");
+        showToast("Name saved.");
+      });
+
+      $("#room-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const nextRoom = $("#room-input").value.trim();
+        const nextRoomName = $("#room-name-input").value.trim() || "Family circle";
+        if (!/^[A-Za-z0-9_-]+$/.test(nextRoom)) return showToast("Use letters, numbers, hyphens, or underscores.");
+        setRoomName(nextRoom, nextRoomName);
+        localStorage.setItem(roomStorageKey(nextRoom), nextRoomName);
+        window.location.href = `${window.location.pathname}?room=${encodeURIComponent(nextRoom)}`;
+      });
+
+      roomName.textContent = getRoomName(currentRoom);
+      $("#profile-avatar").textContent = initials(currentUser.display_name);
+      loadMessages().catch(() => showToast("Could not load this circle."));
+    </script>
+  </body>
+</html>
